@@ -1,0 +1,73 @@
+#menu:has(#pMain:not(.hidden)){background:none}
+#pMain{
+ --edge:clamp(28px,6vw,116px);--gold:#ffd087;
+ position:absolute;inset:0;width:100%;height:100%;max-height:none;overflow:hidden;
+ border:0;border-radius:0;padding:0;box-shadow:none;color:#fffaf0;
+ background:linear-gradient(90deg,rgba(7,16,21,.94),rgba(9,20,25,.74) 25%,transparent 61%),
+ linear-gradient(0deg,rgba(5,15,18,.74),transparent 30%,transparent 78%,rgba(4,13,19,.43)),url(suzhou.jpg) 50% 50%/cover #142026
+}
+.lobbyTop{position:absolute;top:4vh;left:var(--edge);right:var(--edge);display:flex;align-items:center;justify-content:space-between}
+.lobbyTop strong{letter-spacing:.22em;font:800 16px Arial;letter-spacing:.22em}
+.lobbyTop strong:before{content:"";display:inline-block;width:38px;height:38px;margin-right:9px;vertical-align:middle;background:url(mark.svg) center/contain no-repeat}
+.lobbyTop div,.world{display:flex;background:#0d181ee6;border:1px solid #ffffff2e;border-radius:8px}
+.lobbyTop button{background:transparent;padding:10px 20px;font-size:14px}
+.lobbyTop button:hover{background:#ffffff24}
+.play{position:absolute;top:51%;transform:translateY(-50%);left:var(--edge);width:clamp(302px,26vw,388px)}
+.play small{font:bold 12px Arial;letter-spacing:.28em;color:var(--gold)}
+.play h1{font-size:clamp(48px,5vw,80px);letter-spacing:.055em;line-height:1.23;white-space:nowrap;margin:8px 0 clamp(16px,4vh,55px);font-weight:900}
+.play h1 span{color:var(--gold)}
+.player,.actions,.play .row{display:flex;gap:9px;align-items:stretch}
+.player{align-items:center;border-bottom:1px solid #ffffff50;margin-bottom:20px}
+.player label{white-space:nowrap;margin:0}
+#pMain #inName{border:none;background:none;font-weight:600}
+.actions{display:grid;grid-template-columns:1.5fr 1fr;margin-bottom:10px}
+.play button:not(.moreNet){border:1px solid #fff3;background:#1a282fe6;letter-spacing:.09em}
+#pMain #btnHost{grid-column:1/-1;font-size:18px;color:#201a11;background:var(--gold);padding:15px}
+#pMain #btnHost:after{content:'→';float:right}
+.play button:hover,#pMain #btnHost:hover{filter:brightness(1.23)}
+#pMain #inCode{min-width:0;background:#0c171cbd}
+#inCode::placeholder{color:#bdc7c8}
+.play .moreNet{font-size:12px;color:#cad3d5;background:none;padding:14px 0}
+.play .moreNet:hover{color:white}
+#errMain{color:#ffb19f;font-size:13px}
+.world{position:absolute;bottom:5vh;right:var(--edge);padding:12px 4px}
+.world>div{padding:0 16px}
+.world>div+div{border-left:1px solid #fff3}
+.world>div:has(.hidden){display:none}
+.world label{margin:0 0 4px 4px;color:var(--gold);opacity:1;font-size:12px}
+.world select{background:transparent;font-weight:bold;border:0;padding:3px 0;font-size:16px;cursor:pointer}
+.world option,.world optgroup{background:#102028}
+#pMain dialog{width:min(580px,93vw);max-height:86vh;background:#111d24;color:#f7f7f4;border:1px solid #fff3;border-radius:12px;padding:0 24px 24px}
+#pMain dialog::backdrop{background:#071014ad;backdrop-filter:blur(7px)}
+#pMain dialog header{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:bold;position:sticky;top:0;background:#111d24;z-index:2;padding:16px 0;border-bottom:1px solid #fff2}
+#pMain :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-height:660px){
+ .play{top:56%}.play h1{font-size:44px;margin:2px 0 8px}.player{margin-bottom:10px}
+ .play small{display:none}.play button,#pMain #btnHost{padding:9px}.lobbyTop{top:2vh}
+}
+@media(max-width:740px){
+ #pMain{--edge:16px}.lobbyTop button{padding:9px}.world>div{padding:0 6px}
+ .world select{font-size:14px}.play{width:275px}
+}
+@media(max-width:600px) and (min-height:550px){
+ .play{top:45%;width:calc(100% - 32px)}.world{bottom:3vh;left:16px;justify-content:space-around}
+}
+/* 自动选画质的通知留在地图选择器上方，避免盖住小窗口按钮。 */
+body:has(#menu:not(.hidden) #pMain:not(.hidden)) #toast{
+ left:auto;right:clamp(16px,6vw,116px);bottom:calc(5vh + 90px);width:min(36vw,360px);transform:none
+}
+
+.play h1{font-family:Arial,sans-serif;letter-spacing:-.045em;font-size:clamp(41px,4.65vw,72px)}
+.world b{display:block;padding:4px}
+
+#deploy[hidden],#deployRetry[hidden]{display:none}
+#deploy{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;justify-content:space-between;padding:6vh 7vw 10vh;background:linear-gradient(180deg,#07141d99,transparent 32%,#04121be8 96%),url(suzhou.jpg) center/cover #112127;color:#fffaf2}
+.deployBrand{display:flex;align-items:center;gap:12px;font:800 16px Arial;letter-spacing:.21em}
+#deployMode,.loadingWord{color:#ffd087;letter-spacing:.19em;font-size:13px;font-weight:700}
+#deployName{font-size:clamp(32px,4.4vw,70px);letter-spacing:.05em;margin:10px 0 5vh}
+.deployLine{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.deployTrack{height:4px;margin-top:15px;background:#ffffff38;overflow:hidden}
+#deployBar{height:100%;width:100%;background:#ffd087;transform-origin:left;transform:scaleX(.06);transition:transform .22s ease}
+.loadingWord{animation:loadingPulse 1s ease-in-out infinite alternate}
+@keyframes loadingPulse{to{opacity:.42}}
+#deployRetry{margin-top:18px}

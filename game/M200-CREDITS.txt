@@ -1,0 +1,3 @@
+- [CheyTac M200 «Intervention» sniper rifle](https://sketchfab.com/3d-models/cheytac-m200-intervention-sniper-rifle-231bc2d38c4c4cf2bbe882112caa1ba4) by Aleksandr (@sannf4), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). M200.glb 为下载原档。M200_rig.glb 和 M200_action.blend 分离枪栓、移除散放的展示弹并调整坐标，预览添加枪身动作和手腕跟随。
+- 实机动作预览复用项目的场景、第一人称手套与原有 [sniper animated](https://sketchfab.com/3d-models/sniper-animated-eae1ba5b43ae4bc89b0647fb5d8a2d27) by DJMaesen 的手臂动作。沿用项目中原有授权和署名。
+M200_Black.glb 在 Aleksandr 原模型上拆分出枪机，收起脚架，删除展示弹，替换原色与材质。保留原法线与环境遮蔽，增加目镜、调节环、刻度和紧固件。DD-07、Series 02 及镜环标记是虚构的游戏装饰。M200_Black.blend 含枪身和枪栓动作草案。GLB 是静态分件，在靶场由 m200.js 和 finish.js 驱动枪机、手套和镜片反射。第三方查看器的灯光和效果会不同。

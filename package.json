@@ -1,0 +1,70 @@
+{
+  "name": "schow-fire",
+  "productName": "Schow Fire",
+  "version": "1.7.10",
+  "description": "Schow Fire · 苏州水乡 1v1",
+  "main": "main.js",
+  "author": "Schow Fire",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64",
+    "dist:mac": "electron-builder --mac",
+    "test": "node --test tests/suzhou.test.mjs tests/tide.test.mjs"
+  },
+  "build": {
+    "appId": "com.schowfire.game",
+    "productName": "Schow Fire",
+    "files": [
+      "main.js",
+      "preload.js",
+      "relay.js",
+      "upnp.js",
+      "game/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Schow-Fire-Setup-${version}.exe",
+      "shortcutName": "Schow Fire"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "identity": null,
+      "artifactName": "Schow-Fire-mac-${version}.zip",
+      "icon": "SchowFire.icns"
+    },
+    "electronVersion": "33.2.1",
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "peerjs": "^1.5.4",
+    "three": "^0.159.0"
+  }
+}

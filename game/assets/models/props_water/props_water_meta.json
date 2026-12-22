@@ -1,0 +1,640 @@
+{
+ "wupeng": {
+  "bbox": [
+   -3.6334,
+   -0.32,
+   -0.988,
+   3.6334,
+   1.7598,
+   1.2299
+  ],
+  "tris": 5206,
+  "cast": true,
+  "license": "项目原创（程序建模）",
+  "source": "工具/水乡精模/build_water2_boat.py"
+ },
+ "lantern_a": {
+  "bbox": [
+   -0.345,
+   -0.9,
+   -0.28,
+   0.28,
+   0.1,
+   0.28
+  ],
+  "tris": 1280,
+  "cast": false,
+  "license": "自制（程序生成）",
+  "source": "工具/水乡精模/build_props.py"
+ },
+ "pot_a": {
+  "bbox": [
+   -0.2414,
+   0.0,
+   -0.2266,
+   0.2414,
+   0.58,
+   0.2266
+  ],
+  "tris": 9000,
+  "cast": true,
+  "license": "CC0",
+  "source": "https://polyhaven.com/a/potted_plant_02（Rico Cilliers）"
+ },
+ "ac_unit": {
+  "bbox": [
+   -0.0001,
+   -0.28,
+   -0.4,
+   0.36,
+   0.58,
+   0.53
+  ],
+  "tris": 672,
+  "cast": true,
+  "license": "自制（程序生成）",
+  "source": "工具/水乡精模/build_props.py"
+ },
+ "meter_box": {
+  "bbox": [
+   0.0,
+   0.0,
+   -0.2,
+   0.135,
+   1.12,
+   0.2
+  ],
+  "tris": 110,
+  "cast": true,
+  "license": "自制（程序生成）",
+  "source": "工具/水乡精模/build_props.py"
+ },
+ "laundry_pole": {
+  "bbox": [
+   -0.0413,
+   -0.98,
+   -2.02,
+   0.04,
+   0.03,
+   2.02
+  ],
+  "tris": 872,
+  "cast": true,
+  "license": "自制（程序生成）",
+  "source": "工具/水乡精模/build_props.py"
+ },
+ "banner_red": {
+  "bbox": [
+   -0.345,
+   -1.155,
+   -0.26,
+   -0.02,
+   0.1,
+   0.26
+  ],
+  "tris": 128,
+  "cast": false,
+  "license": "自制（程序生成，图案脚本绘制；“酒”字用系统宋体渲成图案）",
+  "source": "工具/水乡精模/build_props.py"
+ },
+ "banner_blue": {
+  "bbox": [
+   -0.345,
+   -1.155,
+   -0.26,
+   -0.02,
+   0.1,
+   0.26
+  ],
+  "tris": 128,
+  "cast": false,
+  "license": "自制（程序生成，蓝印花布图案脚本绘制）",
+  "source": "工具/水乡精模/build_props.py"
+ },
+ "vine_drape": {
+  "bbox": [
+   0.0205,
+   -1.5989,
+   -0.729,
+   0.083,
+   -0.0,
+   0.7328
+  ],
+  "tris": 312,
+  "cast": false,
+  "license": "自制（程序生成，叶片贴图也由脚本绘制）",
+  "source": "工具/水乡精模/build_props.py"
+ },
+ "camphor_a": {
+  "bbox": [
+   -4.6742,
+   -0.1641,
+   -4.7499,
+   4.8581,
+   9.2838,
+   4.7193
+  ],
+  "tris": 3532,
+  "profile": [
+   [
+    0.125,
+    4.382
+   ],
+   [
+    0.375,
+    3.693
+   ],
+   [
+    0.625,
+    4.033
+   ],
+   [
+    0.875,
+    3.72
+   ],
+   [
+    1.125,
+    3.866
+   ],
+   [
+    1.375,
+    3.642
+   ],
+   [
+    1.625,
+    3.675
+   ],
+   [
+    1.875,
+    3.459
+   ],
+   [
+    2.125,
+    2.971
+   ],
+   [
+    2.375,
+    3.217
+   ],
+   [
+    2.625,
+    2.924
+   ],
+   [
+    2.875,
+    2.95
+   ],
+   [
+    3.125,
+    2.657
+   ],
+   [
+    3.375,
+    2.338
+   ],
+   [
+    3.625,
+    1.94
+   ],
+   [
+    3.875,
+    2.858
+   ],
+   [
+    4.125,
+    2.923
+   ],
+   [
+    4.375,
+    3.718
+   ],
+   [
+    4.625,
+    3.751
+   ],
+   [
+    4.875,
+    4.333
+   ],
+   [
+    5.125,
+    4.286
+   ],
+   [
+    5.375,
+    4.507
+   ],
+   [
+    5.625,
+    4.743
+   ],
+   [
+    5.875,
+    4.771
+   ],
+   [
+    6.125,
+    4.99
+   ],
+   [
+    6.375,
+    4.81
+   ],
+   [
+    6.625,
+    5.035
+   ],
+   [
+    6.875,
+    4.971
+   ],
+   [
+    7.125,
+    4.832
+   ],
+   [
+    7.375,
+    4.519
+   ],
+   [
+    7.625,
+    4.656
+   ],
+   [
+    7.875,
+    4.357
+   ],
+   [
+    8.125,
+    4.089
+   ],
+   [
+    8.375,
+    3.935
+   ],
+   [
+    8.625,
+    3.465
+   ],
+   [
+    8.875,
+    3.079
+   ],
+   [
+    9.125,
+    2.895
+   ],
+   [
+    9.375,
+    2.028
+   ]
+  ],
+  "foot": [
+   3.1,
+   -0.5,
+   4.1,
+   0.5
+  ],
+  "cast": false,
+  "license": "自制（程序生成，树皮 / 叶片贴图也由脚本绘制）",
+  "source": "工具/水乡精模/build_props.py"
+ },
+ "crate_stack": {
+  "bbox": [
+   -0.4145,
+   0.0007,
+   -0.4052,
+   0.4159,
+   1.0459,
+   0.4151
+  ],
+  "tris": 6594,
+  "cast": true,
+  "license": "CC0（Poly Haven「Wooden Crate 01」，作者 James Ray Cock（All））",
+  "source": "https://polyhaven.com/a/wooden_crate_01",
+  "foot": [
+   -0.415,
+   -0.405,
+   0.416,
+   0.415
+  ]
+ },
+ "tea_table_cn": {
+  "bbox": [
+   -0.4207,
+   0.0,
+   -0.4178,
+   0.4207,
+   0.4986,
+   0.4178
+  ],
+  "tris": 2508,
+  "cast": true,
+  "license": "CC0（Poly Haven「Chinese Tea Table」，作者 Kirill Sannikov（All））",
+  "source": "https://polyhaven.com/a/chinese_tea_table"
+ },
+ "stool_cn": {
+  "bbox": [
+   -0.2156,
+   0.0,
+   -0.1823,
+   0.2156,
+   0.454,
+   0.1823
+  ],
+  "tris": 1090,
+  "cast": true,
+  "license": "CC0（Poly Haven「Chinese Stool」，作者 Kirill Sannikov（All））",
+  "source": "https://polyhaven.com/a/chinese_stool"
+ },
+ "bucket_scan": {
+  "bbox": [
+   -0.1835,
+   0.0,
+   -0.1711,
+   0.1835,
+   0.5499,
+   0.1711
+  ],
+  "tris": 5116,
+  "cast": true,
+  "license": "CC0（Poly Haven「Wooden Bucket 01」，作者 James Ray Cock（All））",
+  "source": "https://polyhaven.com/a/wooden_bucket_01"
+ },
+ "basket_wicker": {
+  "bbox": [
+   -0.173,
+   0.0,
+   -0.127,
+   0.1735,
+   0.2005,
+   0.1275
+  ],
+  "tris": 4000,
+  "cast": true,
+  "license": "CC0（Poly Haven「Wicker Basket 02」，作者 Kuutti Siitonen（All））",
+  "source": "https://polyhaven.com/a/wicker_basket_02"
+ },
+ "fern_scan": {
+  "bbox": [
+   -0.1225,
+   -0.1705,
+   -0.3067,
+   0.3439,
+   0.25,
+   0.3067
+  ],
+  "tris": 784,
+  "cast": false,
+  "license": "CC0（Poly Haven「Fern 02」，作者 Rob Tuytel（scanning）、Rico Cilliers（modeling））",
+  "source": "https://polyhaven.com/a/fern_02"
+ },
+ "weed_scan": {
+  "bbox": [
+   -0.3952,
+   -0.0127,
+   -0.2182,
+   0.3955,
+   0.0998,
+   0.2183
+  ],
+  "tris": 1600,
+  "cast": false,
+  "license": "CC0（Poly Haven「Weed Plant 02」，作者 Rob Tuytel（Photography）、Rico Cilliers（Modeling））",
+  "source": "https://polyhaven.com/a/weed_plant_02"
+ },
+ "bank_camphor": {
+  "bbox": [
+   -3.7148,
+   -0.2091,
+   -5.3462,
+   5.6511,
+   9.5174,
+   4.0027
+  ],
+  "tris": 5992,
+  "cast": true,
+  "source": "工具/水乡精模/build_water2_street.py",
+  "license": "原创树形；Poly Haven japanese_camphor_bark 和 ffishAsia-and-floraZia 樟叶扫描 27a7a54347284fbebaf194808dddde34，CC0",
+  "foot": [
+   -0.42,
+   -0.42,
+   0.42,
+   0.42
+  ]
+ },
+ "bank_high": {
+  "bbox": [
+   -3.1983,
+   -0.202,
+   -3.9646,
+   4.8499,
+   9.8666,
+   3.6012
+  ],
+  "tris": 5992,
+  "cast": true,
+  "source": "工具/水乡精模/build_water2_street.py",
+  "license": "原创树形；Poly Haven japanese_camphor_bark 和 ffishAsia-and-floraZia 樟叶扫描 27a7a54347284fbebaf194808dddde34，CC0",
+  "foot": [
+   -0.42,
+   -0.42,
+   0.42,
+   0.42
+  ]
+ },
+ "west_quay": {
+  "bbox": [
+   -13.77,
+   -1.763,
+   -13.9954,
+   12.0494,
+   9.1431,
+   4.0388
+  ],
+  "tris": 75899,
+  "cast": true,
+  "source": "工具/水乡精模/build_water2_street.py",
+  "license": "原创街区，材质来源见《西河埠素材.md》"
+ },
+ "bank_courtyard": {
+  "bbox": [
+   -4.5175,
+   -0.2091,
+   -3.6722,
+   6.553,
+   9.0106,
+   3.2475
+  ],
+  "tris": 13122,
+  "cast": true,
+  "source": "工具/水乡精模/build_water2_street.py",
+  "license": "原创树形；Poly Haven japanese_camphor_bark 和 ffishAsia-and-floraZia 樟叶扫描 27a7a54347284fbebaf194808dddde34，CC0",
+  "foot": [
+   -0.42,
+   -0.42,
+   0.42,
+   0.42
+  ]
+ },
+ "bank_trailing": {
+  "bbox": [
+   -2.6142,
+   -1.1475,
+   -0.5603,
+   2.5991,
+   0.4679,
+   0.7415
+  ],
+  "tris": 3776,
+  "cast": true,
+  "source": "工具/水乡精模/build_alley.py",
+  "license": "原创枝蔓；叶片复用 ffishAsia-and-floraZia 樟叶扫描 27a7a54347284fbebaf194808dddde34，CC0，见西河埠素材.md"
+ },
+ "core_shop": {
+  "bbox": [
+   -6.083,
+   0.0,
+   -3.8431,
+   6.083,
+   7.8901,
+   1.0431
+  ],
+  "tris": 52882,
+  "cast": true,
+  "source": "工具/水乡精模/build_water2_core.py",
+  "license": "项目原创建筑和陈设，运行时材质来源见西河埠素材.md"
+ },
+ "core_tea": {
+  "bbox": [
+   -5.106,
+   -0.0153,
+   -3.12,
+   1.1992,
+   7.7065,
+   4.252
+  ],
+  "tris": 18403,
+  "cast": true,
+  "source": "工具/水乡精模/build_water2_core.py",
+  "license": "项目原创建筑和陈设，运行时材质来源见西河埠素材.md"
+ },
+ "core_pavilion": {
+  "bbox": [
+   -3.7566,
+   0.0,
+   -3.7514,
+   3.7566,
+   7.048,
+   3.7514
+  ],
+  "tris": 38496,
+  "cast": true,
+  "source": "工具/水乡精模/build_water2_core.py",
+  "license": "项目原创建筑和陈设，运行时材质来源见西河埠素材.md"
+ },
+ "core_gate": {
+  "bbox": [
+   -2.6624,
+   -0.002,
+   -1.6031,
+   2.6624,
+   4.8716,
+   1.2031
+  ],
+  "tris": 9916,
+  "cast": true,
+  "source": "工具/水乡精模/build_water2_core.py",
+  "license": "项目原创建筑和陈设，运行时材质来源见西河埠素材.md"
+ },
+ "core_hall": {
+  "bbox": [
+   -9.52,
+   0.0,
+   -0.1525,
+   9.52,
+   4.624,
+   1.2031
+  ],
+  "tris": 7607,
+  "cast": true,
+  "source": "工具/水乡精模/build_water2_core.py",
+  "license": "项目原创建筑和陈设，运行时材质来源见西河埠素材.md"
+ },
+ "bank_willow": {
+  "bbox": [
+   -4.1981,
+   -0.2232,
+   -4.3679,
+   4.7196,
+   9.3284,
+   3.7272
+  ],
+  "tris": 11820,
+  "cast": true,
+  "source": "工具/水乡精模/build_water2_grove.py",
+  "license": "原创网格与柳穗，树皮 Poly Haven japanese_camphor_bark、樟叶扫描 ffishAsia-and-floraZia 27a7a54347284fbebaf194808dddde34，CC0",
+  "foot": [
+   -0.43,
+   -0.43,
+   0.43,
+   0.43
+  ]
+ },
+ "bank_shrub": {
+  "bbox": [
+   -2.0757,
+   0.0157,
+   -2.2199,
+   2.6471,
+   2.2291,
+   1.8056
+  ],
+  "tris": 2628,
+  "cast": true,
+  "source": "工具/水乡精模/build_water2_grove.py",
+  "license": "原创网格与柳穗，树皮 Poly Haven japanese_camphor_bark、樟叶扫描 ffishAsia-and-floraZia 27a7a54347284fbebaf194808dddde34，CC0"
+ },
+ "bank_climber": {
+  "bbox": [
+   -2.9951,
+   -0.0797,
+   -0.0684,
+   2.7276,
+   4.0697,
+   0.6909
+  ],
+  "tris": 6972,
+  "cast": true,
+  "source": "工具/水乡精模/build_water2_grove.py",
+  "license": "原创网格与柳穗，树皮 Poly Haven japanese_camphor_bark、樟叶扫描 ffishAsia-and-floraZia 27a7a54347284fbebaf194808dddde34，CC0"
+ },
+ "bank_elm": {
+  "bbox": [
+   -4.4142,
+   -0.2179,
+   -4.7406,
+   5.1514,
+   9.811,
+   4.7352
+  ],
+  "tris": 14244,
+  "cast": true,
+  "source": "工具/水乡精模/build_water2_grove.py",
+  "license": "原创网格与柳穗，树皮 Poly Haven japanese_camphor_bark、樟叶扫描 ffishAsia-and-floraZia 27a7a54347284fbebaf194808dddde34，CC0"
+ },
+ "bank_elm_split": {
+  "bbox": [
+   -4.726,
+   -0.2174,
+   -4.7065,
+   5.8747,
+   9.5936,
+   3.939
+  ],
+  "tris": 14244,
+  "cast": true,
+  "source": "工具/水乡精模/build_water2_grove.py",
+  "license": "原创网格与柳穗，树皮 Poly Haven japanese_camphor_bark、樟叶扫描 ffishAsia-and-floraZia 27a7a54347284fbebaf194808dddde34，CC0"
+ }
+}

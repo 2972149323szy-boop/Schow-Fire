@@ -1,0 +1,21 @@
+{
+ "latMin": -12.0,
+ "latMax": 12.0,
+ "gain": 1.0,
+ "width": 16384,
+ "height": 1092,
+ "eye": [
+  0,
+  1.62,
+  0
+ ],
+ "u": "atan2(z, x) / 2π + 0.5（游戏坐标；0.5 = 正东，0.75 = 正南）",
+ "v": "(纬度 − latMin) / (latMax − latMin)，0 = 下沿",
+ "fog": "1 − exp(−K·max(0, d − 400))，K = 1.287e-04",
+ "sun": [
+  115,
+  54
+ ],
+ "buildings": 5415,
+ "seconds": 9
+}

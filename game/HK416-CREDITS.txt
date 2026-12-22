@@ -1,0 +1,13 @@
+HK 416 A7 FPS ANIMATION — BURNER (@Alexander_Ovelar)
+https://sketchfab.com/3d-models/hk-416-a7-fps-animation-9c05037d7d114ff28a82d8a83003b2bd
+Based on HK 416 A7 (free download) — r4m
+https://sketchfab.com/3d-models/hk-416-a7-free-download-a16768f0ffa24737a4fe324a411cfbd9
+Both works are distributed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+Schow Fire changes include removing the original arm mesh and fixed sights, retargeting the retained skeleton to the game's gloves, retiming animation ranges, reworking surface response, and adding fore-end details.
+
+Free - Holographic sight game ready — Karnaval (@amadions)
+https://sketchfab.com/3d-models/free-holographic-sight-game-ready-c201390e999143d08c209a45579292b5
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Schow Fire adaptations include mount alignment, PBR adjustments, replacement of baked lens and reticle textures with dynamic glass and a collimated reticle, and additional button markings.

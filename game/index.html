@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Schow Fire</title>
+<link rel="preload" href="suzhou.jpg" as="image">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --accent:#f2b134; --blue:#4da3ff; --red:#ff6a4d; --panel:rgba(12,16,22,.82); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#0d1117; color:#e8edf2;
+    font-family: "PingFang SC","Microsoft YaHei","Segoe UI",sans-serif; user-select:none; }
+  #game canvas { display:block; }
+  .hidden { display:none !important; }
+
+  /* ---------- HUD ---------- */
+  #hud { position:fixed; inset:0; pointer-events:none; }
+  :root { --chc:#5dff7a; --chl:9px; --cht:2px; --chh:1px; --chg:3px; --cho:0 0 2px #000; }
+  .chx { position:absolute; left:50%; top:50%; width:0; height:0; }
+  .chx i { position:absolute; background:var(--chc); box-shadow:var(--cho); }
+  .chx .t,.chx .b { width:var(--cht); height:var(--chl); left:calc(var(--chh) * -1); }
+  .chx .l,.chx .r { height:var(--cht); width:var(--chl); top:calc(var(--chh) * -1); }
+  .chx .t { top:calc((var(--chg) + var(--chl)) * -1); } .chx .b { top:var(--chg); }
+  .chx .l { left:calc((var(--chg) + var(--chl)) * -1); } .chx .r { left:var(--chg); }
+  .chx .dot { width:var(--cht); height:var(--cht); left:calc(var(--chh) * -1); top:calc(var(--chh) * -1); }
+  .chx.aimed .dot { width:calc(var(--cht) + 2px); height:calc(var(--cht) + 2px); left:calc(var(--chh) * -1 - 1px); top:calc(var(--chh) * -1 - 1px); border-radius:50%; }
+  .chx.nodot:not(.aimed):not(.st-dot) .dot { display:none; }
+  .chx.st-t .t { display:none !important; }
+  .chx.st-dot i:not(.dot) { display:none !important; }
+  /* 准星编辑器 */
+  .chPrev { position:relative; height:90px; margin:6px 0 8px; border-radius:6px; overflow:hidden;
+    background:linear-gradient(180deg,#9fb6c9 0%,#c9d6e2 45%,#5d6a73 46%,#3e474e 100%); }
+  .chPrev::after { content:"亮背景 / 暗背景"; position:absolute; right:8px; bottom:4px; font-size:11px; opacity:.6; }
+  .chSw { display:flex; gap:6px; align-items:center; margin-bottom:4px; }
+  .chSw button { width:24px; height:24px; min-width:0; padding:0; border-radius:50%; border:2px solid rgba(0,0,0,.4); }
+  .chSw button.on { border-color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.35); }
+  .chSw input[type=color] { width:34px; height:26px; padding:0; border:0; background:none; cursor:pointer; }
+  .kbGrid { display:grid; grid-template-columns:1fr 112px; gap:5px 10px; align-items:center; margin:4px 0 6px; }
+  .kbGrid span { font-size:13px; opacity:.9; }
+  .kbGrid button { min-width:0; padding:4px 6px; font-size:13px; font-family:ui-monospace,Menlo,monospace; }
+  .kbGrid button.changed { color:var(--accent); }
+  .kbGrid button.wait { background:var(--accent); color:#111; }
+  .kbTip { font-size:12px; opacity:.7; margin:4px 0 6px; }
+  .chReset { margin-top:8px; padding:6px 10px; font-size:13px; }
+  /* 开局倒计时 */
+  #cdown { position:absolute; left:50%; top:22%; transform:translateX(-50%); text-align:center; text-shadow:0 3px 10px rgba(0,0,0,.8); opacity:0; pointer-events:none; }
+  #cdown.on { opacity:1; }
+  #cdown b { display:block; font-size:96px; font-weight:900; line-height:1; color:#fff; }
+  #cdown small { display:block; font-size:17px; opacity:.85; margin-top:8px; letter-spacing:1px; }
+  #cdown.pop b { animation:cdpop .9s ease-out both; }
+  @keyframes cdpop { 0% { transform:scale(1.8); opacity:0; } 18% { transform:scale(1); opacity:1; } 75% { opacity:1; } 100% { transform:scale(.92); opacity:.35; } }
+  /* 赛点横幅 */
+  #mpBan { position:absolute; left:0; right:0; top:17%; text-align:center; pointer-events:none; opacity:0; }
+  #mpBan b { display:inline-block; font-size:34px; font-weight:900; letter-spacing:8px; padding:6px 40px; color:#1a1300;
+    background:linear-gradient(90deg,transparent,var(--accent) 18%,var(--accent) 82%,transparent); }
+  #mpBan.op b { color:#fff; background:linear-gradient(90deg,transparent,#d8382b 18%,#d8382b 82%,transparent); }
+  #mpBan small { display:block; font-size:15px; margin-top:6px; text-shadow:0 2px 6px #000; }
+  #mpBan.show { animation:mpin 2.8s ease-out both; }
+  @keyframes mpin { 0% { opacity:0; transform:scaleX(.3); } 10% { opacity:1; transform:scaleX(1.04); } 16% { transform:scaleX(1); } 80% { opacity:1; } 100% { opacity:0; } }
+  /* 新手按键说明 */
+  #keyhint { position:absolute; left:clamp(10px,1.6vw,22px); top:50%; transform:translateY(-50%); visibility:hidden; opacity:0; pointer-events:none;
+    background:rgba(8,12,16,.9); border:1px solid rgba(255,255,255,.15); border-radius:8px; padding:12px 14px; font-size:13px; line-height:1.75; backdrop-filter:blur(3px); }
+  #keyhint.on { visibility:visible; opacity:1; z-index:2; }
+  #keyhint.quick { padding:9px 12px; line-height:1.65; }
+  #keyhint.quick > :not(.intro), #keyhint:not(.quick) .intro { display:none; }
+  #keyhint .intro span:last-child { color:var(--accent); }
+  #keyhint h3 { margin:0 0 6px; font-size:15px; color:var(--accent); letter-spacing:2px; }
+  #keyhint .kr { display:grid; grid-template-columns:auto 1fr; gap:0 10px; align-items:center; }
+  #keyhint kbd { justify-self:end; line-height:1.35; font-variant-numeric:tabular-nums; }
+  #keyhint .kf { margin-top:6px; font-size:12px; color:#c9d2dc; }
+  @media (max-height:520px), (max-width:720px) {
+    #keyhint:not(.quick) { padding:8px 10px; line-height:1.55; }
+    #keyhint.quick { padding:7px 9px; }
+    #keyhint .kr { gap:0 7px; }
+    #keyhint kbd { padding:0 4px; }
+  }
+  @media (max-height:390px) {
+    #keyhint:not(.quick) .kr { grid-template-columns:auto 1fr auto 1fr; gap:3px 8px; }
+  }
+  /* 提示条 */
+  #toast { position:fixed; left:50%; bottom:34px; transform:translate(-50%,20px); background:rgba(8,12,16,.88); border:1px solid rgba(255,255,255,.15);
+    border-radius:6px; padding:10px 18px; font-size:14px; opacity:0; transition:opacity .35s, transform .35s; pointer-events:none; z-index:50; max-width:min(640px, calc(100vw - 32px)); text-align:center; }
+  #toast.show { opacity:1; transform:translate(-50%,0); }
+  #hud:has(> #keyhint.on:not(.quick)) ~ #toast { visibility:hidden; }
+  #hitmarker { position:absolute; left:50%; top:50%; width:26px; height:26px; margin:-13px 0 0 -13px; opacity:0; }
+  #hitmarker::before,#hitmarker::after { content:""; position:absolute; left:12px; top:-2px; width:2px; height:30px;
+    background:linear-gradient(#fff 0 35%, transparent 35% 65%, #fff 65%); }
+  #hitmarker::before { transform:rotate(45deg); } #hitmarker::after { transform:rotate(-45deg); }
+  #hitmarker.head::before,#hitmarker.head::after { background:linear-gradient(#ff4040 0 35%, transparent 35% 65%, #ff4040 65%); }
+  #hitmarker.kill { transform:scale(1.45); }
+  #hitmarker.pen::before,#hitmarker.pen::after { background:linear-gradient(#ffb340 0 35%, transparent 35% 65%, #ffb340 65%); } /* 穿墙命中：橙色 */
+  #blind { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+  #compass { position:absolute; left:50%; top:84px; transform:translateX(-50%); width:440px; height:40px; pointer-events:none; }
+  #compass canvas { width:440px; height:40px; display:block; }
+  #fps { position:absolute; left:10px; top:8px; font:12px monospace; opacity:.75; text-shadow:0 1px 2px #000; }
+  #nades { font-size:12px; opacity:.85; margin-top:4px; letter-spacing:1px; }
+  #deathbox { position:absolute; left:50%; top:26%; transform:translateX(-50%); text-align:center; text-shadow:0 2px 6px #000; min-width:420px; }
+  #deathbox .dt { font-size:38px; font-weight:900; letter-spacing:4px; }
+  /* 回放给交火位置留出中央视野。按住 B 仍可展开完整配装。 */
+  #kcam { position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 0 3px rgba(210,45,35,.75), inset 0 0 140px rgba(0,0,0,.6); }
+  #kcam .kt, #kcam .ks { position:absolute; left:18px; background:rgba(10,14,20,.82); border-radius:4px; }
+  #kcam .kt { top:16px; max-width:43vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border-left:4px solid #ff5e4d; padding:7px 12px; font-size:15px; }
+  #kcam .ks { top:56px; font-size:13px; padding:4px 10px; }
+  #blastMark { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); width:min(388px,90vw,80vh);
+    background:rgba(10,16,24,.94); border:1px solid #ffffff38; border-radius:10px; box-shadow:0 6px 22px #0005; }
+  #blastMark canvas { display:block; width:100%; height:auto; }
+  @media(max-height:440px) { #blastMark { top:42%; width:min(300px,64vh); } }
+  body.kc #score { left:auto; right:18px; transform:none; max-width:44vw; gap:10px; }
+  body.kc #score .goal { flex-shrink:0; }
+  body.kc #score .me, body.kc #score .op { display:flex; align-items:center; gap:6px; min-width:0; }
+  body.kc #nameMe, body.kc #nameOp { text-overflow:ellipsis; white-space:nowrap; overflow:hidden; }
+  body.kc #fps { left:50%; transform:translateX(-50%); }
+  body.kc #deathbox { top:auto; bottom:14px; width:min(720px,94vw); min-width:0; padding:10px 12px;
+    display:grid; grid-template-columns:1fr auto; gap:6px 14px; align-items:center; background:rgba(9,14,20,.84); border-radius:6px; }
+  body.kc #deathbox .dk { margin:0; text-align:left; line-height:1.45; font-size:15px; overflow-wrap:anywhere; }
+  body.kc #deathbox .dr { margin:0; color:var(--accent); white-space:nowrap; opacity:1; font-weight:700; font-variant-numeric:tabular-nums; }
+  body.kc #deathbox .dp { grid-column:1/-1; margin:0; justify-content:flex-start; align-items:center; font-size:13px; }
+  body.kc #deathbox .dp::before { content:"复活背包"; }
+  body.kc #deathbox .dp::after { content:attr(data-hint); opacity:.82; }
+  body.kc #deathbox .dp span.on { padding:3px 8px; }
+  body.kc #deathbox .dt, body.kc #deathbox .dp > :not(.on), body.kc #crosshair, body.kc #hpbox,
+  body.kc #ammobox, body.kc #status, body.kc #killfeed, body.kc #center, body.kc #toast,
+  body.kc #hitmarker, body.kc #dmgdir, body.kc #dmg, body.kc #lowhp { display:none; }
+  #deathbox .dk { font-size:17px; margin-top:10px; line-height:1.7; }
+  #deathbox .dk b { color:#ff6a5a; }
+  #deathbox .dx { font-size:14px; opacity:.85; margin-top:2px; }
+  #deathbox .dx i { font-style:normal; font-weight:800; color:#ffd36a; }
+  #deathbox .dr { font-size:15px; opacity:.85; margin-top:6px; }
+  #deathbox .dp { margin-top:22px; font-size:14px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  #deathbox .dp span { background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.25); padding:6px 12px; border-radius:4px; }
+  #deathbox .dp span.on { border-color:var(--accent); color:var(--accent); background:rgba(0,0,0,.7); }
+  /* 结算期间只保留战绩，比分与再战操作常驻。小窗口只滚动中间的明细。 */
+  #hud:has(> #results:not(.hidden)) > :not(#results), #hud:has(> #results:not(.hidden)) ~ #toast { visibility:hidden; }
+  #results { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(484px,calc(100% - 24px)); max-height:calc(100% - 24px);
+    display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; background:rgba(10,15,21,.94); border:1px solid rgba(255,255,255,.18);
+    border-radius:10px; padding:22px clamp(12px,4vw,28px); text-align:center; font-variant-numeric:tabular-nums;
+    box-shadow:0 14px 44px #0006,0 0 0 100vmax #04091166; backdrop-filter:blur(6px); pointer-events:auto; outline:none; }
+  #results .resultHead { display:flex; align-items:center; justify-content:center; gap:22px; margin-bottom:10px; }
+  #results .resultHead.scrollable::after { content:"↕ 滚动查看"; font-size:12px; color:#c6cdd6; white-space:nowrap; }
+  #results .rt { font-size:36px; font-weight:900; letter-spacing:3px; line-height:1.2; }
+  #results .rt.unconfirmed { font-size:17px; letter-spacing:0; }
+  #results .rt.win { color:var(--accent); } #results .rt.lose { color:#ff6a5a; }
+  #results .rs { font-size:24px; font-weight:700; padding-left:22px; border-left:1px solid #ffffff42; white-space:nowrap; }
+  #rDetails { overflow:auto; overscroll-behavior:contain; padding:8px 6px 2px; scrollbar-width:thin; }
+  #results .rg { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  #results .rg div { background:rgba(255,255,255,.05); border-radius:6px; padding:10px 6px; }
+  #results .rg b { display:block; font-size:24px; } #results .rg small { opacity:.7; font-size:12px; }
+  #results .rg div { position:relative; } #results .rg em.nr { position:absolute; top:-7px; right:-6px; font-style:normal; font-size:10px; font-weight:800; background:var(--accent); color:#111; padding:1px 5px; border-radius:3px; }
+  #results .rw { margin-top:14px; font-size:13px; } #results .rw:empty { display:none; } #results .rwh { opacity:.7; font-size:12px; margin-bottom:4px; letter-spacing:2px; }
+  #results .rw table { width:100%; border-collapse:collapse; } #results .rw th { font-weight:600; opacity:.55; font-size:11px; text-align:right; padding:2px 6px; }
+  #results .rw td { text-align:right; padding:3px 6px; border-top:1px solid rgba(255,255,255,.08); font-variant-numeric:tabular-nums; } #results .rw td:first-child, #results .rw th:first-child { text-align:left; }
+  #results .rn { margin-top:10px; font-size:13px; opacity:.85; line-height:1.4; }
+  #results .rb { display:flex; gap:10px; margin:16px 6px 0; } #results .rb button { flex:1; }
+  #results button:focus-visible { outline:2px solid white; outline-offset:3px; }
+  #results .rb button:disabled { opacity:.55; cursor:default; }
+  @media (max-height:680px), (max-width:500px) {
+    #results { padding-block:12px; }
+    #results .resultHead { margin-bottom:4px; gap:14px; }
+    #results .rt { font-size:27px; }
+    #results .rs { font-size:20px; padding-left:14px; }
+    #results .rg { gap:10px; }
+    #results .rg div { padding:5px 2px; line-height:1.25; }
+    #results .rg b { font-size:20px; }
+    #results .rg small { display:block; }
+    #results .rw { margin-top:9px; line-height:1.3; }
+    #results .rw td { padding:2px 4px; }
+    #results .rb { margin-top:10px; }
+    #results .rb button { padding:9px 4px; }
+    #results .rn { margin-top:7px; }
+  }
+  /* 背包 */
+  .packs { display:flex; flex-direction:column; gap:4px; margin:4px 0 6px; }
+  #feelEd .fl { display:grid; grid-template-columns: 7.5em 1fr 4.2em; gap:4px 10px; align-items:center; font-size:13px; margin:6px 0; }
+  #feelEd .fl output { text-align:right; font-variant-numeric: tabular-nums; opacity:.85; }
+  #feelEd h4 { margin:12px 0 2px; font-size:13px; opacity:.7; font-weight:600; }
+  #feelEd .flBtns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; } #feelEd .flBtns button { padding:6px 12px; font-size:13px; }
+  details.pkd { margin:10px 0 2px; } details.pkd summary { cursor:pointer; font-size:14px; padding:6px 0; }
+  details.pkd summary .pkCur { color:var(--accent); font-weight:700; margin:0 6px; } details.pkd summary small { opacity:.6; font-size:12px; }
+  .pk { display:flex; gap:6px; align-items:center; padding:3px 4px; border-radius:5px; border:1px solid transparent; }
+  .pk.on { border-color:var(--accent); background:rgba(255,255,255,.05); }
+  .pk button { width:30px; min-width:30px; padding:5px 0; margin:0; font-weight:800; }
+  .pk.on button { background:var(--accent); color:#111; }
+  .pk select { margin:0; flex:1; min-width:0; padding:5px 4px; font-size:13px; }
+  .pk .fix { font-size:11px; opacity:.55; white-space:nowrap; }
+  #packs { position:absolute; left:50%; top:22%; transform:translateX(-50%); background:rgba(8,12,16,.84); border:1px solid rgba(255,255,255,.15);
+    border-radius:8px; padding:16px 22px; min-width:460px; backdrop-filter:blur(4px); text-shadow:0 1px 3px #000; }
+  #packs h3 { margin:0 0 4px; font-size:18px; letter-spacing:2px; }
+  #packs .ph { font-size:12px; opacity:.7; margin-bottom:10px; }
+  #packs .row2 { display:flex; gap:10px; align-items:center; padding:7px 10px; border-radius:5px; margin-top:4px; background:rgba(255,255,255,.04); font-size:14px; }
+  #packs .row2.on { outline:1px solid var(--accent); background:rgba(255,255,255,.09); }
+  #packs .row2 kbd { min-width:20px; text-align:center; }
+  #packs .row2 b { min-width:96px; } #packs .row2 span { opacity:.75; font-size:13px; }
+  /* 选包时用高亮行确认，倒计时缩到标题右侧，不遮住武器列表。 */
+  #packs:not(.hidden) ~ #center.packNotice, #cdown.on ~ #center.packNotice { visibility:hidden; }
+  #packs:not(.hidden) ~ #cdown { top:calc(22% + 24px); left:calc(50% + 164px); }
+  #packs:not(.hidden) ~ #cdown b { font-size:22px; color:var(--accent); animation:none; white-space:nowrap; }
+  #packs:not(.hidden) ~ #cdown small { display:none; }
+  @media(max-height:450px) {
+    #packs { top:19%; padding-block:10px; }
+    #packs .row2 { padding-block:4px; }
+    #packs:not(.hidden) ~ #cdown { top:calc(19% + 16px); }
+  }
+
+  /* ---------- 仓库 ---------- */
+  .armEntry { display:flex; align-items:center; gap:12px; margin:16px 0 4px; padding:10px 12px; border-radius:8px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); }
+  .armEntry button { flex:0 0 auto; padding:10px 18px; font-size:16px; letter-spacing:2px; }
+  .armEntry .arCur { flex:1; min-width:0; font-size:13px; line-height:1.6; opacity:.85; }
+  .armEntry .arCur b { color:var(--accent); font-weight:700; }
+  body.armOpen #hud { visibility:hidden; }
+  #armory { position:fixed; inset:0; z-index:40; display:grid; grid-template-rows:60px minmax(0,1fr) 128px; grid-template-columns:minmax(380px,44%) 1fr; }
+  #armory .arTop { grid-column:1 / 3; display:flex; align-items:center; gap:18px; padding:0 20px; background:#0b1016; border-bottom:1px solid rgba(255,255,255,.08); }
+  #armory .arTop h2 { margin:0; font-size:22px; letter-spacing:6px; } #armory .arTop h2 span { color:var(--accent); }
+  #armory .arTabs { display:flex; gap:4px; }
+  #armory .arTabs button { padding:8px 18px; font-size:14px; background:transparent; border:1px solid rgba(255,255,255,.14); border-radius:4px; }
+  #armory .arTabs button.on { background:var(--accent); color:#1a1300; border-color:var(--accent); }
+  #armory .arTop .arNote { flex:1; font-size:12px; opacity:.55; text-align:right; }
+  #armory .arList { background:linear-gradient(180deg,#0f151c,#0b1016); border-right:1px solid rgba(255,255,255,.08); overflow:auto; padding:14px; }
+  .arGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+  .arCard { position:relative; border-radius:6px; overflow:hidden; cursor:pointer; background:#161d25; border:1px solid rgba(255,255,255,.08); transition:transform .12s, border-color .12s, box-shadow .12s; user-select:none; }
+  .arCard::after { content:''; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--rar); }
+  .arCard:hover { transform:translateY(-2px); border-color:rgba(255,255,255,.25); }
+  .arCard.on { border-color:var(--rar); box-shadow:0 0 0 1px var(--rar), 0 0 18px -4px var(--rar); }
+  .arCard .cTh { aspect-ratio:1.6; background:radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--rar) 22%, #1d2630), #141b22 75%); display:flex; align-items:center; justify-content:center; }
+  .arCard .cTh img { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; mix-blend-mode:normal; }
+  .arCard .cLoad { width:18px; height:18px; border-radius:50%; border:2px solid rgba(255,255,255,.2); border-top-color:var(--rar); animation:arSpin .8s linear infinite; }
+  @keyframes arSpin { to { transform:rotate(360deg); } }
+  .arCard .cNm { padding:7px 9px 0; font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .arCard .cTy { padding:2px 9px 10px; font-size:11px; opacity:.6; display:flex; justify-content:space-between; }
+  .arCard .cTy em { font-style:normal; color:var(--rar); opacity:1; font-weight:700; }
+  .arCard .cEq { position:absolute; top:6px; left:6px; font-size:10px; font-weight:700; padding:2px 7px; border-radius:3px; background:var(--accent); color:#1a1300; display:none; }
+  .arCard.eq .cEq { display:block; }
+  #armory .arStage { position:relative; cursor:grab; touch-action:none; --rar:#f2b134; }
+  #armory .arStage:active { cursor:grabbing; }
+  #armory .arTitle { position:absolute; left:28px; top:22px; pointer-events:none; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  #armory .arTitle b { display:block; font-size:34px; letter-spacing:3px; margin-top:6px; } #armory .arTitle small { font-size:14px; opacity:.75; }
+  #armory .arRar { display:inline-block; font-size:11px; font-weight:800; padding:2px 10px; border-radius:3px; color:#0b1016; letter-spacing:2px; text-shadow:none; }
+  #armory .arDrag { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); font-size:12px; opacity:.5; pointer-events:none; white-space:nowrap; }
+  #armory .arStats { position:absolute; right:24px; top:22px; width:min(320px, 44%); background:rgba(8,12,16,.72); border:1px solid rgba(255,255,255,.1); border-top:3px solid var(--rar); border-radius:6px; padding:12px 16px; backdrop-filter:blur(4px); pointer-events:none; }
+  #armory .arAct { position:absolute; right:24px; bottom:24px; display:flex; flex-direction:column; align-items:flex-end; gap:10px; width:min(320px, 44%); }
+  #armory .arAct #arBotRow { width:100%; } #armory .arAct label { font-size:12px; opacity:.6; display:block; margin-bottom:4px; }
+  #armory #arEquip { width:100%; padding:13px; font-size:17px; letter-spacing:4px; }
+  #armory #arEquip:disabled { background:rgba(255,255,255,.08); color:rgba(255,255,255,.55); border-color:transparent; cursor:default; }
+  #armory .arBar { grid-column:1 / 3; display:flex; gap:18px; align-items:stretch; padding:12px 18px; background:#0e141a; border-top:1px solid rgba(255,255,255,.1); }
+  .arPacks { display:grid; grid-template-columns:auto repeat(3, 88px); grid-template-rows:1fr 1fr; gap:6px; }
+  .arPacks .bLab, .arSlot .sLab { font-size:11px; letter-spacing:2px; opacity:.55; }
+  .arPacks .bLab { grid-row:1 / 3; writing-mode:vertical-rl; align-self:center; }
+  .arPacks button { padding:4px 8px; display:flex; align-items:center; gap:7px; text-align:left; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); border-radius:4px; min-width:0; }
+  .arPacks button b { font-size:18px; } .arPacks button small { font-size:11px; opacity:.65; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .arPacks button.on { border-color:var(--accent); background:rgba(242,177,52,.12); } .arPacks button.on b { color:var(--accent); }
+  .arSlots { flex:1; display:flex; gap:10px; min-width:0; }
+  .arSlot { flex:1; min-width:0; position:relative; display:grid; grid-template-rows:auto 1fr auto; border-radius:6px; padding:6px 8px 8px; background:#161d25; border:1px dashed rgba(255,255,255,.14); cursor:pointer; overflow:hidden; transition:border-color .12s, background .12s; }
+  .arSlot::after { content:''; position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--rar, transparent); }
+  .arSlot.ch { flex:0.8; margin-left:8px; border-style:solid; }
+  .arSlot.can { border-color:var(--accent); border-style:solid; background:rgba(242,177,52,.07); }
+  .arSlot.over { background:rgba(242,177,52,.18); }
+  .arSlot .sTh { min-height:0; display:flex; align-items:center; justify-content:center; } .arSlot .sTh img { max-height:100%; max-width:100%; object-fit:contain; border-radius:3px; pointer-events:none; }
+  .arSlot .sNm { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stRow { display:grid; grid-template-columns:52px 1fr 92px; gap:10px; align-items:center; font-size:13px; margin:5px 0; }
+  .stRow span:first-child { opacity:.75; } .stRow em { font-style:normal; font-size:12px; opacity:.7; text-align:right; white-space:nowrap; }
+  .stBar { height:6px; border-radius:3px; background:rgba(255,255,255,.12); overflow:hidden; }
+  .stBar i { display:block; height:100%; background:var(--rar, var(--accent)); border-radius:3px; transition:width .25s; }
+  .stDesc { font-size:12px; opacity:.7; line-height:1.6; margin-top:8px; }
+  .opts { margin-top:4px; } label.chk { display:flex; align-items:center; gap:6px; cursor:pointer; } label.chk input { width:auto; }
+  /* 敌人头顶标记：红色名字 + 倒三角 */
+  #enemyTag { position:absolute; left:0; top:0; opacity:0; pointer-events:none; display:flex; flex-direction:column; align-items:center; gap:2px; transform-origin:50% 100%; will-change:transform; }
+  #enemyTag span { color:#ff4a3a; font:600 12px/1 system-ui, sans-serif; letter-spacing:.5px; text-shadow:0 0 3px #000, 0 1px 2px #000; white-space:nowrap; }
+  #enemyTag i { width:0; height:0; border-left:7px solid transparent; border-right:7px solid transparent; border-top:9px solid #ff3a2a; filter:drop-shadow(0 0 2px rgba(0,0,0,.9)); }
+  #killpop { position:absolute; left:50%; top:60%; width:120px; margin-left:-60px; text-align:center; opacity:0; pointer-events:none; }
+  #killpop .skull { width:62px; height:62px; color:#f2f2f2; filter:drop-shadow(0 0 6px rgba(0,0,0,.8)); position:relative; z-index:2; }
+  #killpop .cross { display:none; }
+  #killpop.hs .skull { color:#ff3b30; filter:drop-shadow(0 0 10px rgba(255,40,30,.9)); }
+  #killpop.hs .cross { display:inline; }
+  #killpop .ring { position:absolute; left:50%; top:31px; width:84px; height:84px; margin:-42px 0 0 -42px; border-radius:50%; border:3px solid rgba(255,255,255,.85); opacity:0; }
+  #killpop.hs .ring { border-color:#ff3b30; }
+  #killpop .burst { position:absolute; left:50%; top:31px; width:150px; height:150px; margin:-75px 0 0 -75px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,230,180,.55) 0, rgba(255,200,120,.15) 35%, transparent 62%); opacity:0; }
+  #killpop.hs .burst { background:radial-gradient(circle, rgba(255,90,60,.6) 0, rgba(255,40,30,.18) 35%, transparent 62%); }
+  #killpop .txt { font-size:20px; font-weight:900; letter-spacing:4px; text-shadow:0 2px 6px #000; margin-top:2px; }
+  #killpop.hs .txt { color:#ff5a4a; }
+  #killpop .sub { font-size:15px; font-weight:800; color:#ffcf4a; letter-spacing:3px; text-shadow:0 2px 6px #000; min-height:18px; }
+  #killpop.show { animation: kpop 1.7s ease-out forwards; }
+  #killpop.show .skull { animation: kskull .45s cubic-bezier(.2,1.6,.4,1) both; }
+  #killpop.show .ring { animation: kring .5s ease-out both; }
+  #killpop.show .burst { animation: kburst .45s ease-out both; }
+  #killpop.show .sub { animation: ksub .5s .12s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes kpop { 0%{opacity:1} 75%{opacity:1; transform:none} 100%{opacity:0; transform:translateY(-14px)} }
+  @keyframes kskull { 0%{transform:scale(2.3) rotate(-12deg); opacity:0} 60%{opacity:1} 100%{transform:none} }
+  @keyframes kring { 0%{transform:scale(.4); opacity:1} 100%{transform:scale(1.9); opacity:0} }
+  @keyframes kburst { 0%{transform:scale(.3); opacity:1} 100%{transform:scale(1.3); opacity:0} }
+  @keyframes ksub { 0%{transform:scale(1.8); opacity:0} 100%{transform:none; opacity:1} }
+  #hitmarker.kill::before,#hitmarker.kill::after { width:3px; background:linear-gradient(#ff2a2a 0 38%, transparent 38% 62%, #ff2a2a 62%); }
+
+  #scope { position:absolute; inset:0; display:none; pointer-events:none; }
+  #scopeCv { position:absolute; inset:0; width:100%; height:100%; }
+  #scopeZoom { position:absolute; left:50%; top:calc(50% + 34vh); transform:translateX(-50%); color:rgba(235,240,235,.8); font:600 13px/1 system-ui,sans-serif; letter-spacing:1px; white-space:pre; text-shadow:0 1px 2px #000; transition:opacity .1s; }
+
+  .box { position:absolute; background:linear-gradient(180deg, rgba(10,14,20,.25), rgba(10,14,20,.7));
+    padding:8px 16px; border-radius:6px; text-shadow:0 1px 2px #000; }
+  #hpbox { left:24px; bottom:22px; display:flex; align-items:center; gap:12px; }
+  #hpbox .plus { font-size:30px; color:var(--accent); font-weight:900; }
+  #spawnShield, #shieldBlock { position:absolute; padding:4px 9px; border-radius:5px; color:#b7f3ff; background:#092331e8; font-size:13px; white-space:nowrap; }
+  #spawnShield { left:0; bottom:calc(100% + 5px); }
+  #shieldBlock { left:50%; top:calc(50% + 35px); transform:translateX(-50%); }
+  #hp { font-size:44px; font-weight:800; font-variant-numeric:tabular-nums; min-width:80px; }
+  #hpbar { width:160px; height:6px; background:rgba(255,255,255,.15); border-radius:3px; overflow:hidden; }
+  #hpbar div { height:100%; background:var(--accent); width:100%; transition:width .15s; }
+  #ammobox { right:24px; bottom:22px; text-align:right; }
+  #wname { font-size:14px; opacity:.8; letter-spacing:2px; }
+  #ammo { font-size:44px; font-weight:800; font-variant-numeric:tabular-nums; }
+  #ammo small { font-size:22px; opacity:.6; font-weight:600; }
+  #score { left:50%; top:14px; transform:translateX(-50%); display:flex; align-items:center; gap:18px; font-size:15px; }
+  #score .n { font-size:34px; font-weight:900; font-variant-numeric:tabular-nums; }
+  #score .me .n { color:var(--blue); } #score .op .n { color:var(--red); }
+  #score .goal { font-size:12px; opacity:.6; text-align:center; }
+  /* 靶场 */
+  #rangeHud { position:absolute; top:14px; left:50%; transform:translateX(-50%); padding:8px 16px; border-radius:10px; background:rgba(14,18,22,.62); backdrop-filter:blur(6px); text-align:center; color:#e8edf2; pointer-events:none; }
+  #rangeHud .rh1 { font-size:15px; font-weight:600; } #rangeHud .rh1 b { color:var(--accent); }
+  #rangeHud .rh2 { font-size:12px; opacity:.75; margin-top:2px; }
+  #rangeHud .rh3 { font-size:11px; opacity:.55; margin-top:4px; } #rangeHud kbd { font:inherit; padding:0 5px; border-radius:4px; background:rgba(255,255,255,.12); margin:0 1px; }
+  #rangeNums { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  #rangeNums .rnum { position:absolute; left:0; top:0; font:700 22px/1 system-ui, sans-serif; color:#fff; text-shadow:0 1px 3px #000, 0 0 2px #000; will-change:transform; }
+  #rangeNums .rnum.h { color:#ffd23a; font-size:26px; }
+  #rangeRes { position:absolute; top:84px; left:50%; transform:translateX(-50%); min-width:520px; padding:22px 28px; border-radius:14px; background:rgba(14,18,22,.84); backdrop-filter:blur(8px); color:#e8edf2; text-align:center; pointer-events:none; }
+  #rangeRes .rt { font-size:22px; font-weight:700; margin-bottom:14px; } #rangeRes .rt b { color:#ffd23a; }
+  #rangeRes .rg { display:grid; grid-template-columns:repeat(3,1fr); gap:12px 18px; }
+  #rangeRes .rg b { display:block; font-size:24px; color:var(--accent); } #rangeRes .rg span { font-size:12px; opacity:.65; }
+  #rangeRes .rn { margin-top:14px; font-size:12px; opacity:.55; }
+  #killfeed { position:absolute; right:20px; top:16px; display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+  #killfeed div { background:rgba(0,0,0,.55); padding:5px 12px; border-radius:4px; font-size:14px; animation: kf 5s forwards; }
+  #killfeed .hs { color:#ff5050; font-weight:700; }
+  @keyframes kf { 0%{opacity:0;transform:translateX(20px)} 5%{opacity:1;transform:none} 85%{opacity:1} 100%{opacity:0} }
+  #center { position:absolute; left:50%; top:32%; transform:translateX(-50%); text-align:center; text-shadow:0 2px 6px #000; }
+  #center .big { font-size:40px; font-weight:900; letter-spacing:4px; }
+  #center .small { font-size:18px; opacity:.9; margin-top:8px; }
+  #status { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); font-size:13px; opacity:.8;
+    background:rgba(0,0,0,.4); padding:4px 12px; border-radius:12px; }
+  #dmg { position:absolute; inset:0; opacity:0;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(200,0,0,.55) 100%); }
+  #dmgdir { position:absolute; left:50%; top:50%; width:0; height:0; }
+  #dmgdir div { position:absolute; left:-80px; top:-170px; width:160px; height:44px; opacity:0; --s:1;
+    background:radial-gradient(ellipse 50% 70% at center bottom, rgba(255,40,30,.95), rgba(255,30,20,.35) 55%, transparent 72%);
+    border-top:3px solid rgba(255,70,50,.85); border-radius:50% 50% 0 0 / 100% 100% 0 0; transform-origin:80px 170px; }
+  #lowhp { position:absolute; inset:0; opacity:0; pointer-events:none;
+    background: radial-gradient(ellipse at center, transparent 38%, rgba(60,0,0,.55) 78%, rgba(90,0,0,.85) 100%); }
+  #board { left:50%; top:50%; transform:translate(-50%,-50%); min-width:420px; padding:18px 24px; background:var(--panel); }
+  #board table { width:100%; border-collapse:collapse; font-size:16px; }
+  #board td,#board th { padding:8px 10px; text-align:left; } #board th { opacity:.6; font-weight:500; font-size:13px; }
+  #board tr.me td:first-child { color:var(--blue); } #board tr.op td:first-child { color:var(--red); }
+
+  /* ---------- 菜单 ---------- */
+  #menu { position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(ellipse at 30% 20%, rgba(40,70,100,.55), rgba(5,8,12,.92)); }
+  .panel { width:min(520px, calc(100vw - 32px)); background:var(--panel); border:1px solid rgba(255,255,255,.08);
+    border-radius:12px; padding:28px 30px; box-shadow:0 20px 60px rgba(0,0,0,.5); max-height:calc(100vh - 32px); overflow:auto; }
+  h1 { margin:0; font-size:38px; letter-spacing:6px; }
+  h1 span { color:var(--accent); }
+  .sub { opacity:.6; margin:6px 0 22px; font-size:13px; letter-spacing:1px; }
+  label { display:block; font-size:13px; opacity:.75; margin:12px 0 6px; }
+  .qualityLabel { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; opacity:1; }
+  .qualityLabel span { color:#b7c9d3; font-size:12px; }
+  input[type=text] { width:100%; padding:10px 12px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.15);
+    color:#fff; border-radius:6px; font-size:16px; outline:none; font-family:inherit; }
+  input[type=text]:focus { border-color:var(--accent); }
+  input[type=range] { width:100%; }
+  select { width:100%; padding:9px 10px; background:#1a2129; color:inherit; border:1px solid rgba(255,255,255,.15); border-radius:6px; font:inherit; }
+  .row { display:flex; gap:10px; margin-top:10px; }
+  .row > * { flex:1; }
+  #pPause { padding-top:0; scroll-padding-top:90px; }
+  .pauseTop { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin:0 -30px 16px; padding:16px 30px; background:#101922; border-bottom:1px solid #ffffff24; }
+  .pauseTop h1 { font-size:21px; letter-spacing:2px; }
+  #pauseNotice { margin-top:4px; color:#ffce81; font-size:13px; line-height:1.45; }
+  #btnResume { flex:none; }
+  @media(max-width:450px) {
+    #pPause { padding-inline:16px; scroll-padding-top:112px; }
+    .pauseTop { margin-inline:-16px; padding:12px 16px; }
+  }
+  button { padding:11px 14px; border:0; border-radius:6px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit;
+    background:rgba(255,255,255,.1); color:#fff; transition:background .15s; }
+  button:hover { background:rgba(255,255,255,.18); }
+  button.primary { background:var(--accent); color:#1a1300; }
+  button.primary:hover { background:#ffc657; }
+  .sep { margin:22px 0 4px; font-size:12px; opacity:.5; letter-spacing:2px; border-top:1px solid rgba(255,255,255,.1); padding-top:14px; }
+  .code { font-size:44px; font-weight:900; letter-spacing:10px; color:var(--accent); text-align:center; margin:10px 0; user-select:text; }
+  .hint { font-size:13px; opacity:.7; line-height:1.7; }
+  .err { color:#ff8a7a; font-size:13px; margin-top:8px; min-height:18px; }
+  .keys { font-size:12px; opacity:.55; line-height:1.9; margin-top:18px; }
+  .credits { font-size:11px; opacity:.5; margin-top:12px; line-height:1.6; user-select:text; }
+  .credits summary { cursor:pointer; }
+  .credits p { margin:6px 0; }
+  kbd { background:rgba(255,255,255,.12); border-radius:3px; padding:1px 6px; font-family:inherit; }
+  .csrow { font-size:12px; opacity:.75; display:flex; align-items:center; gap:8px; margin:2px 0 6px; } .csrow input { width:70px; padding:3px 6px; font-size:12px; background:rgba(255,255,255,.07); color:inherit; border:1px solid rgba(255,255,255,.2); border-radius:4px; margin:0; }
+</style>
+<link rel="stylesheet" href="lobby.css">
+</head>
+<body>
+<div id="game"></div>
+
+<div id="hud" class="hidden">
+  <div id="enemyTag"><span></span><i></i></div>
+  <div id="dmg"></div>
+  <div id="lowhp"></div>
+  <div id="dmgdir"></div>
+  <div id="scope"><canvas id="scopeCv"></canvas><div id="scopeZoom"></div></div>
+  <div id="crosshair" class="chx"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i></div>
+  <div id="hitmarker"></div>
+  <div id="shieldBlock" hidden>对方复活保护 · 本次未扣血</div>
+  <div id="blind"></div>
+  <div id="fps" class="hidden"></div>
+  <div id="compass" class="hidden"><canvas id="compassCv"></canvas></div>
+  <div id="kcam" class="hidden"><div class="kt"><span id="kcView">击杀回放 · <b id="kcName">对手</b> 的视角</span><span id="kcBlast" hidden>手雷复盘 · 爆点与轨迹</span></div><div class="ks" id="kcSkip">空格跳过</div>
+    <div id="blastMark" hidden><canvas width="776" height="392" role="img" aria-label="手雷末段轨迹俯视图，上方为阵亡时的朝向"></canvas></div>
+  </div>
+  <div id="deathbox" class="hidden"><div class="dt" id="dTitle">你阵亡了</div><div class="dk" id="dKiller"></div><div class="dr" id="dRespawn"></div>
+    <div class="dp" id="dPick"></div></div>
+  <div id="packs" class="hidden"></div>
+  <div id="results" class="hidden" role="dialog" aria-labelledby="rTitle rScore" aria-describedby="rNote" tabindex="-1">
+    <div class="resultHead"><div class="rt" id="rTitle"></div><div class="rs" id="rScore"></div></div>
+    <div id="rDetails" tabindex="-1"><div class="rg" id="rGrid"></div><div class="rw" id="rWeap"></div></div>
+    <div class="rb"><button class="primary" id="btnAgain">再来一局</button><button id="btnLobby">回大厅</button></div>
+    <div class="rn" id="rNote" role="status"></div>
+  </div>
+  <div id="killpop"><div class="ring"></div><div class="burst"></div>
+    <svg class="skull" viewBox="0 0 64 64"><path d="M32 5C18.5 5 9 14.6 9 27.4c0 7.4 3.3 12.6 8.4 15.8v7.3c0 2.2 1.6 3.5 3.6 3.5h2.6v-5.4h4.6V54h7.6v-5.4h4.6V54H43c2 0 3.6-1.3 3.6-3.5v-7.3C51.7 40 55 34.8 55 27.4 55 14.6 45.5 5 32 5z" fill="currentColor"/><ellipse cx="22.5" cy="29" rx="6.4" ry="7" fill="#0b0b0b"/><ellipse cx="41.5" cy="29" rx="6.4" ry="7" fill="#0b0b0b"/><path d="M32 35.5l-4 6.6h8z" fill="#0b0b0b"/><g class="cross" stroke="#fff" stroke-width="2.4" fill="none"><circle cx="32" cy="32" r="27"/><path d="M32 0v12M32 52v12M0 32h12M52 32h12"/></g></svg>
+    <div class="txt" id="kpTxt">击杀</div><div class="sub" id="kpSub"></div></div>
+  <div id="score" class="box">
+    <div class="me"><span id="nameMe">你</span> <span class="n" id="scMe">0</span></div>
+    <div class="goal">先到<br><b id="goal">15</b>杀</div>
+    <div class="op"><span class="n" id="scOp">0</span> <span id="nameOp">对手</span></div>
+  </div>
+  <div id="killfeed"></div>
+  <div id="cdown"><b></b><small></small></div>
+  <div id="mpBan"><b></b><small></small></div>
+  <div id="keyhint">
+    <div class="kr intro"><kbd data-b="fwd,left,back,right">WASD</kbd><span>移动</span>
+      <kbd>左键</kbd><span>开火</span><kbd>右键</kbd><span>开镜</span>
+      <kbd data-b="help">H</kbd><span>全部按键</span></div>
+    <h3>操作说明</h3><div class="kr">
+    <kbd data-b="fwd,left,back,right">WASD</kbd><span>移动</span><kbd data-b="jump">空格</kbd><span>跳跃 / 翻越矮箱</span><kbd data-b="crouch">Ctrl / C</kbd><span>蹲下 / 冲刺时滑铲</span>
+    <kbd data-b="sprint">Shift</kbd><span>冲刺</span><kbd data-b="walk">Alt</kbd><span>静步（隐藏脚步声）</span>
+    <kbd>左键</kbd><span>开火</span><kbd>右键</kbd><span>开镜 / 狙击切倍率</span><kbd data-b="reload">R</kbd><span>换弹</span>
+    <kbd data-b="w1,w2,w3">1 / 2 / 3</kbd><span>主武器 / 手枪 / 匕首</span><kbd data-b="last">Q</kbd><span>切回上一把</span><kbd>滚轮</kbd><span>切下一把 / 上一把</span>
+    <kbd data-b="frag,flash">G / T</kbd><span>手雷 / 闪光弹，松开投掷</span><kbd data-b="packs">B</kbd><span>按住再按 1–6 换背包</span><kbd data-b="board">Tab</kbd><span>计分板</span><kbd>Esc</kbd><span>菜单</span>
+  </div><div class="kf">按 <kbd data-b="help">H</kbd> 收起 · 按住投掷键查看轨迹</div></div>
+  <div id="center"><div class="big" id="cBig"></div><div class="small" id="cSmall"></div></div>
+  <div id="hpbox" class="box"><div id="spawnShield" hidden>复活保护 · 攻击后解除</div><div class="plus">✚</div><div><div id="hp">100</div><div id="hpbar"><div></div></div></div></div>
+  <div id="ammobox" class="box"><div id="wname">步枪</div><div id="ammo">30 <small>/ 90</small></div><div id="nades"></div></div>
+  <div id="status"></div>
+  <div id="rangeHud" class="hidden"></div>
+  <div id="rangeNums"></div>
+  <div id="rangeRes" class="hidden"></div>
+  <div id="board" class="box hidden">
+    <table><tr><th>玩家</th><th>击杀</th><th>死亡</th><th>延迟</th></tr>
+      <tr class="me"><td id="bMe">你</td><td id="bMeK">0</td><td id="bMeD">0</td><td id="bPing">-</td></tr>
+      <tr class="op"><td id="bOp">对手</td><td id="bOpK">0</td><td id="bOpD">0</td><td></td></tr></table>
+  </div>
+</div>
+
+
+<!-- 仓库：物品格子 + 背包栏 -->
+<div id="armory" class="hidden">
+  <div class="arTop"><h2>仓<span>库</span></h2>
+    <div class="arTabs" id="arTabs"></div>
+    <div class="arNote" id="arNote"></div>
+    <button id="arClose">返回</button></div>
+  <div class="arList"><div class="arGrid" id="arGrid"></div></div>
+  <div class="arStage" id="arStage">
+    <div class="arTitle"><span class="arRar" id="arRar"></span><b id="arTName"></b><small id="arTSub"></small></div>
+    <div class="arStats" id="arStats"></div>
+    <div class="arAct">
+      <div id="arBotRow" class="hidden"><label>练习模式对手的外观</label><select id="inBotChar"></select></div>
+      <button class="primary" id="arEquip">装备</button>
+    </div>
+    <div class="arDrag">按住拖动旋转 · 双击卡片直接装备</div>
+  </div>
+  <div class="arBar">
+    <div class="arPacks" id="arPacks"></div>
+    <div class="arSlots" id="arSlots"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="menu">
+  <!-- 主菜单 -->
+  <div class="panel" id="pMain">
+    <header class="lobbyTop"><strong>SCHOW FIRE</strong><div><button id="btnArmory">仓库</button><button data-open="prefs">设置</button><button data-open="guide">帮助</button></div></header>
+    <section class="play">
+      <small>1 V 1　 /　 双人对战</small>
+      <h1>Schow <span>Fire</span></h1>
+      <div class="player"><label for="inName">昵称</label><input type="text" id="inName" maxlength="12"></div>
+      <div class="actions">      <button class="primary" id="btnHost">创建房间</button>
+      <button id="btnPractice">练习模式</button>
+      <button id="btnRange">靶场</button>
+</div>
+          <div class="row" style="margin-top:0">
+      <input type="text" id="inCode" aria-label="房间码" aria-describedby="errMain" placeholder="输入 5 位房间码" autocomplete="off" spellcheck="false" style="text-transform:uppercase">
+      <button id="btnJoin" style="flex:0 0 110px">加入</button>
+    </div>
+
+      <button class="moreNet" data-open="network">网络检测与直连 ↗</button>
+      <div class="hint" id="stMain"></div><div id="errMain" role="alert"></div>
+    </section>
+    <aside class="world"><div><label>地图</label><b>苏州 · 江南水乡</b></div>
+    <div><label for="inWx">天气</label>    <select id="inWx"><option value="rand">每局随机</option><option value="clear">晴天</option><option value="dusk">黄昏</option><option value="fog">海雾</option><option value="rain">暴雨（带雷电）</option></select>
+</div></aside>
+    <dialog id="prefs"><header>对局与操作<button type="button" data-close>返回</button></header>    <label>鼠标灵敏度 <span id="sensVal"></span></label>
+    <input type="range" id="inSens" min="0.05" max="3" step="0.01"><div class="csrow">按 CS2 灵敏度换算 <input type="number" id="inCS" min="0.1" max="20" step="0.01"></div>
+    <label class="qualityLabel" for="inHq">画质<span></span></label>
+    <select id="inHq"><option value="hi">高（环境遮蔽 / 泛光 / 电影调色 / 高清阴影）</option><option value="mid">中（保留调色和简化遮蔽，更流畅）</option><option value="lo">低（关掉后期，电脑卡时选这个）</option></select>
+    <label>获胜杀数（联机时以房主为准）</label>
+    <select id="inGoal"><option value="10">先到 10 杀（快速局）</option><option value="15">先到 15 杀（标准）</option><option value="20">先到 20 杀（长局）</option></select>
+    <label>脱战回血（联机时以房主为准）</label>
+    <select id="inRegen"><option value="on">开：5 秒没挨打就慢慢回满</option><option value="off">关：不回血（硬核）</option></select>
+    <div class="opts">
+      <label>视野 FOV <span id="fovVal"></span></label><input type="range" id="inFov" min="60" max="105" step="1">
+      <label>手和枪的视野 <span id="vmFovVal"></span>（只改手和枪在画面里的大小：数值大 = 枪小、离得远，看到的世界不变；开镜时自动回到瞄具对准的值）</label><input type="range" id="inVmFov" min="50" max="80" step="1">
+      <label>瞄准方式</label><select id="inAim"><option value="hold">按住左键：自动开镜并开火（右键也能开镜）</option><option value="toggle">左键腰射，右键切换开镜</option></select>
+      <label>蹲</label><select id="inCrouch"><option value="hold">按住蹲</option><option value="toggle">按一下切换（再按站起）</option></select>
+      <label>冲刺</label><select id="inSprint"><option value="hold">按住冲刺</option><option value="toggle">按一下开始（停下 / 开枪自动结束）</option></select>
+      <label>开镜灵敏度倍率 <span id="adsVal"></span></label><input type="range" id="inAds" min="0.3" max="1.5" step="0.05">
+      <label>镜头晃动 <span id="shkVal"></span></label><input type="range" id="inShk" min="0" max="1" step="0.05">
+      <label class="chk"><input type="checkbox" id="inFps"> 显示帧率</label>
+      <label class="chk"><input type="checkbox" id="inCmp"> 方位条（屏幕上方；正对地标时显示楼名）</label>
+      <label class="chk"><input type="checkbox" id="inEH"> 敌人标识（红色轮廓光 + 头顶标记）</label>
+      <details class="pkd"><summary>准星 <small>颜色、长短、粗细、样式</small></summary><div id="chEd"></div></details>
+      <details class="pkd"><summary>按键 <small>自定义移动、跳、蹲、换弹、投掷、切枪</small></summary><div id="kbEd"></div></details>
+    </div>
+    <label>练习模式的对手</label>
+    <select id="inBot"><option value="easy">机器人 · 简单（反应慢、枪法一般）</option><option value="normal">机器人 · 普通</option><option value="hard">机器人 · 困难（反应快、会躲掩体、会横移）</option><option value="target">移动靶（不还手，专心练枪法）</option></select>
+</dialog><dialog id="guide"><header>操作与鸣谢<button type="button" data-close>返回</button></header>    <div class="keys">
+      <kbd data-b="fwd,left,back,right">WASD</kbd> 移动 <kbd data-b="jump">空格</kbd> 跳（对着矮箱子跳 = 翻上去） <kbd data-b="crouch">Ctrl / C</kbd> 蹲 <kbd data-b="sprint">Shift</kbd> 冲刺（冲刺中按蹲 = 滑铲） <kbd data-b="walk">Alt</kbd> 静步
+      <kbd>左键</kbd> 开火 <kbd>右键</kbd> 开镜（狙击再按切换倍率） <kbd data-b="reload">R</kbd> 换弹<br>
+      步枪和冲锋枪默认按住左键自动开镜。想单独控制腰射，可在设置里选「左键腰射，右键切换开镜」。<br>
+      <kbd data-b="packs">B</kbd>+<kbd>1~6</kbd> 切换背包 <kbd data-b="w1">1</kbd> 主武器 <kbd data-b="w2">2</kbd> 手枪 <kbd data-b="w3">3</kbd> 匕首（左键划 / 右键刺，背刺一刀死） <kbd data-b="last">Q</kbd> 切回上一把 <kbd>滚轮</kbd> 依次切枪<br>
+      <kbd data-b="frag">G</kbd> 手雷 <kbd data-b="flash">T</kbd> 闪光弹（按住看轨迹） <kbd data-b="inspect">F</kbd> 检视武器 <kbd data-b="board">Tab</kbd> 计分板 <kbd data-b="help">H</kbd> 操作说明 <kbd>Esc</kbd> 菜单 <kbd>F11</kbd> 全屏
+    </div>
+    <details class="credits">
+      <summary>鸣谢 / 素材授权</summary>
+      <p>天空 · Poly Haven kloofendal_48d_partly_cloudy（CC0）<br>苏州国金中心 · Void.com（CC BY 4.0）<br>黑钢 M200 · Aleksandr / sannf4（CC BY 4.0，已改造模型及材质）</p>
+<p>3D 模型（CC BY 4.0，已转换格式、压缩贴图并调整）：<br>
+      “FPS AK-74m animations” by Cransh · sketchfab.com/models/94be8385c402474cacd39bc096c6ca14（手臂 DJMaesen；AK 枪身换成 “Soviet Assault Rifle” by SpatialNeglect · Fab 标准授权，基于 Lamoot 的 CC0 模型）<br>
+      “SNIPER FPS ANIMATION” by BURNER（Alexander_Ovelar）· sketchfab.com/3d-models/f5174e499bff4d96b528c891b08c2015（狙击枪、第一人称手臂和全部动作，CC-BY 4.0；按原始 FBX 重新导出，两套骨架合成一套）<br>
+      “FPS Arms saiga animations remake” by Cransh · sketchfab.com/models/74e30b71e4a049b2a82b9d18f58e623c<br>
+      “MP7A1 Animations” by TheParaziT · sketchfab.com/3d-models/0a55689855594f2496c2debdb7e6f5bc（冲锋枪 MP7A1 的枪、手臂和动作，CC-BY 4.0；第一人称不装消音器）<br>
+      备用手臂：“First-Person Arm &amp; Hand - Fingerless Gloves” by Exactly (txyrm70) · sketchfab.com/3d-models/1db487dc4cda4c2e93e79e7989eb587d（CC-BY 4.0；骨骼由我们绑定，贴图缩到 2K）<br>
+      全指手套和袖口：“Hand With Gloves” by teenjust500，来自 Cransh 的 “FPS Benelli M4 Animations” · sketchfab.com/3d-models/225a62190f6043ca975eaa2798ab7e2c（CC-BY 4.0，调整材质、重定向骨骼）<br>
+      “山脊”战术刺刀及动作由 Schow Fire 团队原创，握姿和骨架参考 “Knife FPS Animations” by Artem Dubinin's Projects · Fab（Fab 标准授权，使用手臂骨骼和单帧握姿）<br>
+      HK416 A7 · r4m 枪模、BURNER 第一人称动作、Karnaval 全息镜（CC BY 4.0，动作拆分、材质、镜片及护木附件改造，来源见 HK416-CREDITS.txt）<br>
+      “UZI | First Person Animations (2026 Remake)” by 1Matzh · sketchfab.com/3d-models/73266e9f1eb949b69a3ab11d8f636048（UZI 的枪、手臂和动作，CC-BY 4.0）<br>
+      “Kriss Vector Animated (Free)” by barcodegames · sketchfab.com/3d-models/54530c888cfd4ae7aab3c3852b229c7e（Vector 的枪、手臂和动作，CC-BY 4.0）<br>
+      “FPS butterfly knife” by Alexander_Ovelar · sketchfab.com/3d-models/fc1dcc17f9434540a7165255dfa7f66a（蝴蝶刀的刀和动作，CC-BY 4.0；两套骨架合成一套重新导出）<br>
+      脚步声、弹匣落地、命中提示、弹着（含混凝土弹着）：Kenney “Impact Sounds”（CC0）· kenney.nl<br>
+      弹壳落地、子弹飞过、中弹闷击、落地：BigSoundBank — Joseph Sardin（CC0）· bigsoundbank.com<br>
+      手雷 / 闪光弹 / 碎片：rubberduck “25 CC0 bang / firework SFX”、“75 CC0 breaking / falling / hit”（CC0，OpenGameArt）· 爆炸、鞭炮、耳鸣、雷声、心跳：BigSoundBank（CC0）<br>
+      爆头“叮”、金属 / 木头弹着：BMacZero “Metal Impact Sounds” · Independent.nu “35 wooden cracks/hits/destructions”（CC0，OpenGameArt）<br>
+      模型：“Desert Eagle | First Person Animations” by 1Matzh · “sniper animated” by DJMaesen（CC-BY 4.0，Sketchfab）<br>
+      换弹/匕首音效：BMacZero · zer0_sol · artisticdude · StarNinjas · qubodup（CC0，OpenGameArt）<br>
+      刀的音效：Still North Media “Medieval SFX: Weapon Textures” · rubberduck “80 CC0 RPG SFX” · BMacZero “Metal Impact Sounds”（CC0，OpenGameArt）<br>
+      集装箱顶脚步：“Footsteps on different surfaces” by congusbongus（CC-BY 3.0，OpenGameArt），原录音 “boots on aluminum ladder 01” by Eelke（freesound）<br>
+      消音枪声：Kodack “Silenced Submachine gun”（AR-15，CC0，Freesound）<br>
+      AK / AR-15 / UZI / 狙击枪声：用 The Free Firearm Sound Library（CC0）的原始录音分层重做 · MP7 枪声：Watson Wu “Battle Rifles & Pistols”（Sonniss #GameAudioGDC 2018，免版税授权）<br>
+      切枪音效：Kenney “RPG Audio”（CC0）· “Equipment Clicks III”（CC0，OpenGameArt）· “Handgun reload sound effect” by zer0_sol（CC0）· “Gun reload sounds” by SpringySpringo（CC0）<br>
+      “M24 Bounty Hunter Sniper Rifle” by Naudaff3D · sketchfab.com/models/d40e74e2259549f5b025807163f1028c<br>
+      “LR-300 ML-A Assault Rifle” by IcaroArrigoni · sketchfab.com/models/ac375d2498bd4a59a23a878312b6ac43<br>
+      <p>人物动作：Adobe Mixamo（Rifle 8-Way Locomotion Pack）</p>
+      <p>环境光遮蔽：N8AO by N8python（ISC 许可）</p>
+      <p>甲板、集装箱、木箱、钢墙、舱壁、船体、吊机、码头地面和远山的材质：Quixel Megascans（Fab 标准授权）——Rusty Painted Metal Sheet、Worn Wooden Planks、Painted Metal、Scratched Painted Metal、Corrugated Metal Sheet、Industrial Concrete Floor、Icelandic Rock Cliff · 天空全景图（晴天 / 黄昏 / 海雾 / 阴雨）：Poly Haven（CC0），黄昏晚霞为程序重新上色 · 码头、港区与峡湾群山：程序生成（表面用上面的扫描贴图） · 甲板道具（油桶、轮胎、灭火器、电柜、工具箱、发电机、煤气罐、木箱、铁架、壁灯、吊灯）：Poly Haven（CC0） · 枪声：The Free Firearm Sound Library — Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney（CC0）</p>
+    </details></dialog><dialog id="network"><header>网络连接<button type="button" data-close>返回</button></header>    <div class="sep">房间码连不上？先做网络检测，再试 IPv6 / 虚拟局域网直连</div>
+    <div class="row">
+      <button id="btnNet">网络检测</button>
+      <button id="btnHostDirect">我来开房（直连）</button>
+    </div>
+    <div class="row">
+      <input type="text" id="inIP" aria-label="直连地址" aria-describedby="directStatus" placeholder="对方的 IP 或域名，可带端口" spellcheck="false" autocomplete="off" style="min-width:0">
+      <button id="btnJoinDirect" style="flex:0 0 110px">直连</button>
+    </div>
+    <div id="directStatus" class="hint" role="status" style="margin-top:10px;opacity:1"></div>
+</dialog>
+  </div>
+
+  <!-- 等待/连接中 -->
+  <div class="panel hidden" id="pWait">
+    <h1 style="font-size:26px" id="wTitle">房间已创建</h1>
+    <div id="wBody"></div>
+    <div class="err" id="errWait"></div>
+    <div class="row" style="margin-top:18px">
+      <button class="primary" id="btnEnter">进入地图</button>
+      <button id="btnCancel">取消</button>
+    </div>
+  </div>
+
+  <!-- 网络检测 -->
+  <div class="panel hidden" id="pNet">
+    <h1 style="font-size:26px">网络检测</h1>
+    <div class="hint" style="margin:6px 0 10px">看看你的网络适不适合房间码联机。让朋友也测一下，两边结果一起看最准。</div>
+    <div id="netList" style="font-size:14px;line-height:1.6"></div>
+    <div id="netVerdict" style="margin-top:14px;font-size:15px;font-weight:700;color:var(--accent)"></div>
+    <div class="row" style="margin-top:18px">
+      <button class="primary" id="btnNetAgain">重新检测</button>
+      <button id="btnNetCopy">复制结果</button>
+      <button id="btnNetBack">返回</button>
+    </div>
+  </div>
+
+  <!-- 对局菜单 -->
+  <div class="panel hidden" id="pPause">
+    <header class="pauseTop">
+      <div><h1>对局菜单</h1><div id="pauseNotice"></div></div>
+      <button class="primary" id="btnResume" aria-describedby="pauseNotice">返回对局</button>
+    </header>
+    <div class="hint" id="pauseInfo" style="margin:10px 0"></div>
+    <label>鼠标灵敏度 <span id="sensVal2"></span></label>
+    <input type="range" id="inSens2" min="0.05" max="3" step="0.01"><div class="csrow">按 CS2 灵敏度换算 <input type="number" id="inCS2" min="0.1" max="20" step="0.01"></div>
+    <label class="qualityLabel" for="inHq2">画质<span></span></label>
+    <select id="inHq2"><option value="hi">高（环境遮蔽 / 泛光 / 电影调色 / 高清阴影）</option><option value="mid">中（保留调色和简化遮蔽，更流畅）</option><option value="lo">低（关掉后期，电脑卡时选这个）</option></select>
+    <label>音量</label>
+    <input type="range" id="inVol" min="0" max="1" step="0.05">
+    <label>环境音量（风声、城市）</label>
+    <input type="range" id="inAmb" min="0" max="1" step="0.05">
+    <label>视野 FOV <span id="fovVal2"></span></label><input type="range" id="inFov2" min="60" max="105" step="1">
+    <label>手和枪的视野 <span id="vmFovVal2"></span>（数值大 = 枪小、离得远；不影响看到的世界）</label><input type="range" id="inVmFov2" min="50" max="80" step="1">
+    <label>瞄准方式</label><select id="inAim2"><option value="hold">按住左键：自动开镜并开火（右键也能开镜）</option><option value="toggle">左键腰射，右键切换开镜</option></select>
+      <label>蹲</label><select id="inCrouch2"><option value="hold">按住蹲</option><option value="toggle">按一下切换（再按站起）</option></select>
+      <label>冲刺</label><select id="inSprint2"><option value="hold">按住冲刺</option><option value="toggle">按一下开始（停下 / 开枪自动结束）</option></select>
+    <label>开镜灵敏度倍率 <span id="adsVal2"></span></label><input type="range" id="inAds2" min="0.3" max="1.5" step="0.05">
+    <label>镜头晃动 <span id="shkVal2"></span></label><input type="range" id="inShk2" min="0" max="1" step="0.05">
+    <label class="chk"><input type="checkbox" id="inFps2"> 显示帧率</label>
+    <label class="chk"><input type="checkbox" id="inCmp2"> 方位条（屏幕上方；正对地标时显示楼名）</label>
+    <label class="chk"><input type="checkbox" id="inEH2"> 敌人标识（红色轮廓光 + 头顶标记）</label>
+    <details class="pkd"><summary>准星 <small>颜色、长短、粗细、样式</small></summary><div id="chEd2"></div></details>
+    <details class="pkd"><summary>按键 <small>自定义移动、跳、蹲、换弹、投掷、切枪</small></summary><div id="kbEd2"></div></details>
+    <details class="pkd" id="feelLab"><summary>手感实验室 <small>实时调当前这把枪的射速、后坐、散布和移动手感（练习 / 靶场可用）</small></summary><div id="feelEd"></div></details>
+    <div class="armEntry"><button class="primary" id="btnArmory2">仓库</button><div class="arCur"></div></div>
+    <div class="row" style="margin-top:20px">
+      <button id="btnLeave">退出到主菜单</button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script src="vendor/peerjs.min.js"></script>
+<script src="net.js"></script>
+<section id="deploy" hidden aria-live="polite" aria-label="正在进入对局">
+  <div class="deployBrand"><img src="mark.svg" width="44" height="44" alt=""> SCHOW FIRE</div>
+  <div class="deployInfo">
+    <div id="deployMode">SUZHOU　 /　 01</div>
+    <h2 id="deployName">苏州 · 江南水乡</h2>
+    <div class="deployLine"><span id="deployStatus">正在准备场景</span><span class="loadingWord">LOADING</span></div>
+    <div class="deployTrack"><div id="deployBar"></div></div>
+    <button id="deployRetry" hidden>重新加载</button>
+  </div>
+</section>
+<script type="module" src="boot.js"></script>
+</body>
+</html>
