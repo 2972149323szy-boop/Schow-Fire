@@ -17,7 +17,7 @@
 
 ## 从源码运行和修改
 
-使用 Node.js 22.14 或更高版本。在 Windows 的命令提示符或 macOS 终端中进入含 package.json 的项目根目录，依次执行以下命令。
+推荐使用 Node.js 24 LTS（本机验证版本为 24.24.0）。本机使用 Node 26 安装 Electron 时遇到 path.txt 缺失，切换到 Node 24 后重新执行 npm ci 即可。在 Windows 的命令提示符或 macOS 终端中进入含 package.json 的项目根目录，依次执行以下命令。
 
 ```sh
 npm ci
